@@ -29,10 +29,11 @@ public class UserService {
 
     public User createUser(String fullName, String password, String email) {
         String normalizedEmail = email.trim().toLowerCase(Locale.ROOT);
-        if (userRepository.existsByEmail(email)) throw new EmailAlreadyExistsException(normalizedEmail);
-        User User = new User(fullName.trim(), passwordEncoder.encode(password), normalizedEmail);
+        if (userRepository.existsByEmail(normalizedEmail)) throw new EmailAlreadyExistsException(normalizedEmail);
 
-        return userRepository.save(User);
+        User user = new User(fullName.trim(), passwordEncoder.encode(password), normalizedEmail);
+
+        return userRepository.save(user);
     }
 
     public Page<User> getUsers(Pageable pageable) {
