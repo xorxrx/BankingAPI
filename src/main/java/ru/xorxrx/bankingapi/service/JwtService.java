@@ -6,6 +6,7 @@ import io.jsonwebtoken.JwtParser;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import ru.xorxrx.bankingapi.entity.User;
@@ -22,6 +23,7 @@ public class JwtService {
     private final Duration accessTtl;
     private final JwtParser parser;
 
+    @Autowired
     public JwtService(@Value("${JWT_SECRET}") String secret,
                       @Value("${jwt.access-ttl-minutes}") long ttlMinutes) {
         this.key = Keys.hmacShaKeyFor(Decoders.BASE64.decode(secret));
