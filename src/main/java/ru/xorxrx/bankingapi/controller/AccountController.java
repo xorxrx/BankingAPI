@@ -11,8 +11,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import ru.xorxrx.bankingapi.dto.request.CreateAccountRequest;
+import ru.xorxrx.bankingapi.dto.request.DepositRequest;
 import ru.xorxrx.bankingapi.dto.response.AccountResponse;
+import ru.xorxrx.bankingapi.dto.response.TransferResponse;
 import ru.xorxrx.bankingapi.entity.Account;
+import ru.xorxrx.bankingapi.entity.Transaction;
 import ru.xorxrx.bankingapi.entity.User;
 import ru.xorxrx.bankingapi.service.AccountService;
 
@@ -35,19 +38,34 @@ public class AccountController {
     }
 
     @GetMapping
-    public Page<AccountResponse> getAccounts(@PageableDefault(sort = "id") Pageable pageable) {
-        return accountService.getAccounts(pageable).map(AccountResponse::from);
+    public Page<AccountResponse> getAccounts(@PageableDefault(sort = "id") Pageable pageable,
+                                             @AuthenticationPrincipal User currentUser) {
+        return accountService
+                .getAccounts(currentUser, pageable)
+                .map(AccountResponse::from);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<AccountResponse> getAccount(@PathVariable Long id) {
-        return ResponseEntity.ok(AccountResponse.from(accountService.getAccount(id)));
+    public ResponseEntity<AccountResponse> getAccount(@PathVariable Long id,
+                                                      @AuthenticationPrincipal User currentUser) {
+        return ResponseEntity.ok(AccountResponse
+                .from(accountService.getAccount(id, currentUser)));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteAccount(@PathVariable Long id) {
-        accountService.deleteAccount(id);
+    public ResponseEntity<Void> closeAccount(@PathVariable Long id,
+                                             @AuthenticationPrincipal User currentUser) {
+        accountService.closeAccount(id, currentUser);
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{id}/deposit")
+    public ResponseEntity<TransferResponse> deposit(@PathVariable Long id,
+                                                    @AuthenticationPrincipal User currentUser,
+                                                    @RequestBody @Valid DepositRequest request) {
+        Transaction t = accountService.deposit(id, currentUser, request.amount());
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(TransferResponse.from(t));
     }
 
 }
